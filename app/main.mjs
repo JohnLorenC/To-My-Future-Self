@@ -10,6 +10,12 @@ let editorParent = null;
 let editing = null;
 const collapsed = new Set();
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+const calendarFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
+
+function localDay(date) {
+  return [date.getFullYear().toString().padStart(4, '0'), date.getMonth() + 1, date.getDate()]
+    .map(part => String(part).padStart(2, '0')).join('-');
+}
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
@@ -56,6 +62,41 @@ function run(action, selection, focusId) {
     commit(action, selection, focusId);
   } catch (error) {
     status(error.message, true);
+  }
+}
+
+function renderCompletion(goal, panel, actions) {
+  const complete = goal.completedAt !== null;
+  const today = localDay(new Date());
+  const date = element('input');
+  date.type = 'date';
+  date.id = 'completion-date';
+  date.required = true;
+  date.max = '9999-12-31';
+  date.value = goal.completedOn ?? (complete ? localDay(new Date(goal.completedAt)) : today);
+  const originalDate = date.value;
+  const label = element('label', 'Completion date', 'completion-date');
+  label.append(date);
+  panel.append(label);
+
+  const toggle = button(complete ? 'Mark incomplete' : 'Mark complete', () => {
+    if (!complete && !date.reportValidity()) return;
+    run({
+      type: 'toggle', id: goal.id,
+      completedOn: complete || date.value === today ? undefined : date.value,
+    }, goal.id, 'toggle-completion');
+  }, 'primary');
+  toggle.id = 'toggle-completion';
+  actions.append(toggle);
+
+  if (complete) {
+    const saveDate = button('Save date', () => {
+      if (!date.reportValidity()) return;
+      run({ type: 'set-completion-date', id: goal.id, completedOn: date.value }, goal.id, date.id);
+    });
+    saveDate.disabled = true;
+    date.addEventListener('input', () => { saveDate.disabled = date.value === originalDate || !date.validity.valid; });
+    actions.append(saveDate);
   }
 }
 
@@ -154,12 +195,7 @@ function renderDetail(tree, counts) {
   const actions = element('div', undefined, 'actions');
   actions.append(button('Edit goal', () => openEditor(goal.parentId, goal)),
     button('Add subgoal', () => openEditor(goal.id)));
-  if (!hasChildren) {
-    const toggle = button(count.complete ? 'Mark incomplete' : 'Mark complete',
-      () => run({ type: 'toggle', id: goal.id }, selected, 'toggle-completion'), 'primary');
-    toggle.id = 'toggle-completion';
-    actions.append(toggle);
-  }
+  if (!hasChildren) renderCompletion(goal, panel, actions);
   const siblings = tree.children.get(goal.parentId);
   const position = siblings.indexOf(goal);
   for (const [label, direction, disabled] of [
@@ -214,11 +250,16 @@ function renderHistory() {
     return;
   }
   const list = element('ol', undefined, 'events');
-  const events = [...data.completionHistory].reverse().sort((a, b) => b.completedAt.localeCompare(a.completedAt));
-  for (const event of events) {
+  const events = data.completionHistory.map(event => ({
+    event, day: event.completedOn ?? localDay(new Date(event.completedAt)),
+  })).reverse().sort((a, b) => b.day.localeCompare(a.day) || b.event.completedAt.localeCompare(a.event.completedAt));
+  for (const { event } of events) {
     const item = element('li');
-    const time = element('time', dateFormat.format(new Date(event.completedAt)));
-    time.dateTime = event.completedAt;
+    const formatted = event.completedOn
+      ? calendarFormat.format(new Date(`${event.completedOn}T00:00:00Z`))
+      : dateFormat.format(new Date(event.completedAt));
+    const time = element('time', formatted);
+    time.dateTime = event.completedOn ?? event.completedAt;
     item.append(showFormatting(element('strong'), event.titleSnapshot, event.titleMarkup), time);
     if (event.pathSnapshot.length > 1) {
       item.append(element('span', event.pathSnapshot.slice(0, -1).join(' › '), 'path'));

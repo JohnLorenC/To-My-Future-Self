@@ -104,10 +104,104 @@ export function bindFormatting(toolbar, editors) {
     const button = event.target.closest('button[data-command]');
     if (button) apply(button.dataset.command);
   });
+  const picker = bindColorPicker(toolbar.querySelector('#custom-color'), apply);
   toolbar.addEventListener('change', event => {
-    const select = event.target;
-    if (select.value) apply(select.dataset.command, select.value);
+    const select = event.target.closest('select[data-command]');
+    if (!select) return;
+    if (select.value === 'custom') picker.open(select);
+    else if (select.value) {
+      picker.close();
+      apply(select.dataset.command, select.value);
+    }
     select.selectedIndex = 0;
   });
-  return () => { editor = null; range = null; };
+  return () => { editor = null; range = null; picker.close(); };
+}
+
+function bindColorPicker(panel, apply) {
+  const wheel = panel.querySelector('.color-wheel');
+  const marker = wheel.querySelector('span');
+  const nativePicker = panel.querySelector('input[type="color"]');
+  const hex = panel.querySelector('input[type="text"]');
+  const error = panel.querySelector('.color-error');
+  let control = null;
+  const validHex = /^#[\da-f]{6}$/i;
+
+  function setColor(color) {
+    nativePicker.value = color;
+    hex.value = color;
+    hex.removeAttribute('aria-invalid');
+    error.hidden = true;
+    marker.hidden = true;
+  }
+
+  function selectOnWheel(event) {
+    const bounds = wheel.getBoundingClientRect();
+    const radius = bounds.width / 2;
+    const x = event.clientX - bounds.left - radius;
+    const y = event.clientY - bounds.top - radius;
+    const distance = Math.hypot(x, y);
+    const saturation = Math.min(distance / radius, 1);
+    const hue = (Math.atan2(x, -y) / (2 * Math.PI) + 1) % 1;
+    // Convert HSV at full brightness into the same RGB hex format as the native picker.
+    const rgb = [5, 3, 1].map(offset => {
+      const sector = (offset + hue * 6) % 6;
+      const channel = 1 - saturation * Math.max(0, Math.min(sector, 4 - sector, 1));
+      return Math.round(channel * 255).toString(16).padStart(2, '0');
+    });
+    setColor(`#${rgb.join('')}`);
+    const scale = distance > radius ? radius / distance : 1;
+    marker.style.left = `${radius + x * scale}px`;
+    marker.style.top = `${radius + y * scale}px`;
+    marker.hidden = false;
+  }
+
+  wheel.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    wheel.setPointerCapture(event.pointerId);
+    selectOnWheel(event);
+  });
+  wheel.addEventListener('pointermove', event => {
+    if (wheel.hasPointerCapture(event.pointerId)) selectOnWheel(event);
+  });
+  nativePicker.addEventListener('input', () => setColor(nativePicker.value));
+  hex.addEventListener('input', () => {
+    if (validHex.test(hex.value)) setColor(hex.value);
+  });
+
+  const close = () => { panel.hidden = true; control = null; };
+  panel.querySelector('[data-color-cancel]').onclick = () => {
+    control?.focus();
+    close();
+  };
+  function applyColor() {
+    if (!validHex.test(hex.value)) {
+      error.hidden = false;
+      hex.setAttribute('aria-invalid', 'true');
+      hex.focus();
+      return;
+    }
+    const command = control.dataset.command;
+    close();
+    apply(command, hex.value);
+  }
+  panel.querySelector('[data-color-apply]').onclick = applyColor;
+  panel.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && event.target === hex) {
+      event.preventDefault();
+      applyColor();
+    }
+  });
+
+  return {
+    close,
+    open(select) {
+      control = select;
+      const highlight = select.dataset.command === 'hiliteColor';
+      panel.querySelector('h3').textContent = highlight ? 'Custom highlight' : 'Custom text color';
+      setColor(highlight ? '#fff0a3' : '#192c2a');
+      panel.hidden = false;
+      hex.focus();
+    },
+  };
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- Added a color wheel, native color picker, and hex entry for custom text and highlight colors in goal titles and notes.
+- Added editable completion dates for goals without subgoals. Correcting a date updates the current history entry while preserving progress and earlier completions.
+
 ## 1.1.0
 
 - Added bold, italic, underline, strikethrough, text color, and highlights for goal titles and notes. JSON backups preserve optional formatting while existing plain-text goals still load.

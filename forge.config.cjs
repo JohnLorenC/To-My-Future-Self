@@ -1,4 +1,5 @@
 module.exports = {
+  buildIdentifier: require('./package.json').version,
   packagerConfig: {
     asar: true,
     executableName: 'To My Future Self',

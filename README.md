@@ -19,7 +19,7 @@ npm start
 npm run make
 ```
 
-`npm start` opens a separate desktop preview for testing. Each launch uses a fresh test profile so it can safely be used with sample goals. `npm run make` builds the installer under `out/make/`. Use the packaged app for checks that require closing and reopening the same profile.
+`npm start` opens a separate desktop preview for testing. Each launch uses a fresh test profile so it can safely be used with sample goals. `npm run make` builds the installer under `out/<version>/make/`. Use the packaged app for checks that require closing and reopening the same profile.
 
 ## Run the browser version
 
@@ -37,10 +37,10 @@ If the page returns 404, run `Test-Path .\app\index.html` in a second PowerShell
 ## Plan and track goals
 
 - Start with **New goal**. Select a goal to edit it, add a subgoal, or mark it complete when it has no children.
-- In the goal editor, select text in **Title** or **Notes**, then use the toolbar for bold, italics, underline, strikethrough, text color, or highlighting. **Clear formatting** removes styling from the selection. Pasted text uses plain text.
+- In the goal editor, select text in **Title** or **Notes**, then use the toolbar for bold, italics, underline, strikethrough, text color, or highlighting. Choose **Custom color…** or **Custom highlight…** to use the wheel, native picker, or a hex code. Click **Apply color** and then **Save goal**. **Clear formatting** removes styling from the selection. Pasted text uses plain text.
 - Use **Parent goal** and **Move goal** to move a branch. **Move up** and **Move down** reorder siblings.
 - Parent progress is the fraction of completed terminal goals in the subtree. A goal that loses its final child becomes an incomplete terminal goal.
-- **History** preserves the title, path, and time of each completion, including when a parent reaches 100%. Reopening a goal preserves its earlier completion entries.
+- For a goal without subgoals, pick a **Completion date** before marking it complete, or change it later and click **Save date**. History updates that entry while keeping earlier completions. Parent completions are still recorded automatically.
 
 ## Back up and restore
 

@@ -100,6 +100,24 @@ check('Formatting survives backups and completion while older records still load
   data = update(data, { type: 'edit', id: 'a', title: 'Focus', notes: 'First step' });
   assert(!('titleMarkup' in index(data.goals).byId.get('a')), 'Formatting was not cleared.');
 });
+check('Completion dates can be set and corrected without changing progress or adding history', () => {
+  let data = update(fixture(), { type: 'toggle', id: 'a', completedOn: '2024-02-29' });
+  const getGoal = () => index(data.goals).byId.get('a');
+  const getEvent = () => data.completionHistory.find(event => event.goalId === 'a');
+  const recordedAt = getEvent().completedAt;
+  assert(getGoal().completedOn === '2024-02-29' && getEvent().completedOn === '2024-02-29', 'Initial date was lost.');
+  rejects(() => update(data, { type: 'set-completion-date', id: 'a', completedOn: '2025-02-29' }));
+  rejects(() => update(data, { type: 'set-completion-date', id: 'root', completedOn: '2024-03-01' }));
+  data = update(data, { type: 'set-completion-date', id: 'a', completedOn: '2024-03-01' });
+  data = readBackup(JSON.stringify(data));
+  assert(getGoal().completedOn === '2024-03-01' && getEvent().completedOn === '2024-03-01', 'Correction was lost.');
+  assert(getEvent().completedAt === recordedAt && data.completionHistory.length === 1 && count(data, 'root') === 25,
+    'Correcting the date changed progress or created a new event.');
+  data = toggle(data, 'a');
+  assert(!getGoal().completedOn && getEvent().completedOn === '2024-03-01', 'Reopening changed the prior event.');
+  data = toggle(data, 'a');
+  assert(!getGoal().completedOn && data.completionHistory.length === 2, 'New completion inherited its old date.');
+});
 if (typeof document !== 'undefined') {
   check('Only supported text formatting and colors render from backup HTML', () => {
     const fragment = formattedFragment('<img src="invalid" onerror="alert(1)"><script>bad</script>'

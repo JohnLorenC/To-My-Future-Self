@@ -76,6 +76,43 @@ nav { margin-bottom: 1rem; }
 dialog { width: min(38rem, calc(100% - 2rem)); border: 1px solid var(--border); border-radius: 1rem; padding: 1.5rem; }
 .formatting { display: flex; flex-wrap: wrap; gap: .4rem; }
 .formatting select { width: auto; font-size: .9rem; }
+.custom-color {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1.25rem;
+  padding: .75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+}
+.custom-color h3 { flex-basis: 100%; margin: 0; font-size: 1rem; }
+.color-wheel {
+  position: relative;
+  flex: 0 0 8.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, white, transparent),
+    conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+  cursor: crosshair;
+  touch-action: none;
+}
+.color-wheel span {
+  position: absolute;
+  width: .85rem;
+  height: .85rem;
+  transform: translate(-50%, -50%);
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #25302d;
+  pointer-events: none;
+}
+.color-fields { flex: 1 1 10rem; }
+.color-fields label { margin: .4rem 0; }
+.color-fields input[type="color"] { width: 4rem; height: 2rem; padding: .15rem; }
+.color-fields .actions { margin-top: .5rem; }
+.completion-date input { width: fit-content; max-width: 100%; }
 .field { display: grid; gap: .4rem; margin: 1rem 0; }
 .editable {
   background: #fff;

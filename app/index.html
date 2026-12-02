@@ -56,6 +56,7 @@
           <option value="#176153">Green</option>
           <option value="#194e9c">Blue</option>
           <option value="#6c358a">Purple</option>
+          <option value="custom">Custom color…</option>
         </select>
         <select aria-label="Highlight color" data-command="hiliteColor">
           <option value="">Highlight</option>
@@ -64,7 +65,21 @@
           <option value="#dbeaff">Blue</option>
           <option value="#fbdbea">Pink</option>
           <option value="transparent">No highlight</option>
+          <option value="custom">Custom highlight…</option>
         </select>
+        <div id="custom-color" class="custom-color" role="group" aria-labelledby="custom-color-heading" hidden>
+          <h3 id="custom-color-heading"></h3>
+          <div class="color-wheel" aria-hidden="true"><span hidden></span></div>
+          <div class="color-fields">
+            <label>Color picker<input type="color" value="#192c2a"></label>
+            <label>Hex color<input type="text" maxlength="7" placeholder="#000000"></label>
+            <p class="error color-error" role="status" hidden>Enter a hex color such as #194e9c.</p>
+            <div class="actions">
+              <button type="button" data-color-cancel>Cancel</button>
+              <button type="button" class="primary" data-color-apply>Apply color</button>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="field">
         <span id="title-label">Title</span>

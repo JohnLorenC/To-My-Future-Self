@@ -1,5 +1,11 @@
 export const empty = () => ({ schemaVersion: 1, goals: [], completionHistory: [] });
 
+function isCalendarDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000-')) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 export function index(goals) {
   const byId = new Map(goals.map(goal => [goal.id, goal]));
   const children = new Map();
@@ -85,7 +91,18 @@ export function update(data, action) {
     case 'toggle':
       if (tree.children.has(goal.id)) throw new Error('Complete the subgoals to complete this goal.');
       goal.completedAt = goal.completedAt ? null : now;
+      delete goal.completedOn;
+      if (goal.completedAt && action.completedOn !== undefined) goal.completedOn = action.completedOn;
       break;
+    case 'set-completion-date': {
+      if (!goal?.completedAt || tree.children.has(goal.id)) throw new Error('Choose a completed goal without subgoals.');
+      if (!isCalendarDate(action.completedOn)) throw new Error('Enter a valid completion date.');
+      goal.completedOn = action.completedOn;
+      const event = next.completionHistory.findLast(event =>
+        event.goalId === goal.id && event.completedAt === goal.completedAt);
+      if (event) event.completedOn = action.completedOn;
+      break;
+    }
     case 'delete': {
       const removed = new Set([goal.id]);
       for (const id of removed) {
@@ -99,7 +116,10 @@ export function update(data, action) {
   }
   const after = index(next.goals);
   for (const goal of next.goals) {
-    if (after.children.has(goal.id)) goal.completedAt = null;
+    if (after.children.has(goal.id)) {
+      goal.completedAt = null;
+      delete goal.completedOn;
+    }
   }
   const counts = progress(after);
   for (const goal of next.goals) {
@@ -108,6 +128,7 @@ export function update(data, action) {
         id: crypto.randomUUID(), goalId: goal.id, completedAt: now,
         titleSnapshot: goal.title, pathSnapshot: after.path(goal.id).map(item => item.title),
         ...(goal.titleMarkup && { titleMarkup: goal.titleMarkup }),
+        ...(goal.completedOn && { completedOn: goal.completedOn }),
       });
     }
   }
@@ -137,6 +158,8 @@ export function validate(data) {
       && (goal.parentId === null || label(goal.parentId))
       && Number.isSafeInteger(goal.position) && goal.position >= 0
       && (goal.completedAt === null || date(goal.completedAt)), 'Invalid goal record.');
+    require(goal.completedOn === undefined || (goal.completedAt !== null && isCalendarDate(goal.completedOn)),
+      'Invalid goal completion date.');
     require(!ids.has(goal.id), 'Duplicate goal ID.');
     ids.add(goal.id);
   }
@@ -152,6 +175,7 @@ export function validate(data) {
     require(event && label(event.id) && label(event.goalId) && date(event.completedAt)
       && label(event.titleSnapshot) && markup(event.titleMarkup) && Array.isArray(event.pathSnapshot)
       && event.pathSnapshot.every(label) && event.pathSnapshot.at(-1) === event.titleSnapshot, 'Invalid completion event.');
+    require(event.completedOn === undefined || isCalendarDate(event.completedOn), 'Invalid history completion date.');
     require(!events.has(event.id), 'Duplicate completion event ID.');
     events.add(event.id);
   }
