@@ -1,0 +1,9 @@
+*.json
+/backups/
+/exports/
+/.env
+/.env.*
+*.pem
+*.key
+*.pfx
+/credentials/

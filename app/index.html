@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>To My Future Self</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="header-content">
+      <h1>To My Future Self</h1>
+      <div class="backup">
+        <button id="import">Import JSON</button>
+        <button id="export">Export JSON</button>
+        <input id="backup-file" type="file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </header>
+  <main>
+    <nav aria-label="Views">
+      <button id="goals-view" aria-pressed="true">Goals</button>
+      <button id="history-view" aria-pressed="false">History</button>
+    </nav>
+    <p id="status" role="status"></p>
+    <div id="workspace">
+      <section class="card tree-card" aria-labelledby="tree-heading">
+        <div class="section-header">
+          <h2 id="tree-heading">Goal tree</h2>
+          <button class="primary" id="add">New goal</button>
+        </div>
+        <div id="tree"></div>
+      </section>
+      <section class="card details" id="detail" aria-label="Goal details"></section>
+    </div>
+    <section class="card" id="history" aria-labelledby="history-heading" hidden>
+      <h2 id="history-heading">Completion history</h2>
+      <div id="events"></div>
+    </section>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-heading">
+    <form id="goal-form">
+      <h2 id="editor-heading"></h2>
+      <p id="format-help" class="quiet">Select text in the title or notes to format it.</p>
+      <div id="formatting" class="formatting" role="group" aria-label="Text formatting">
+        <button type="button" data-command="bold"><b>Bold</b></button>
+        <button type="button" data-command="italic"><i>Italic</i></button>
+        <button type="button" data-command="underline"><u>Underline</u></button>
+        <button type="button" data-command="strikeThrough"><s>Strike</s></button>
+        <button type="button" data-command="removeFormat">Clear formatting</button>
+        <select aria-label="Text color" data-command="foreColor">
+          <option value="">Text color</option>
+          <option value="#192c2a">Ink</option>
+          <option value="#a12631">Red</option>
+          <option value="#176153">Green</option>
+          <option value="#194e9c">Blue</option>
+          <option value="#6c358a">Purple</option>
+        </select>
+        <select aria-label="Highlight color" data-command="hiliteColor">
+          <option value="">Highlight</option>
+          <option value="#fff0a3">Yellow</option>
+          <option value="#d2f1d6">Mint</option>
+          <option value="#dbeaff">Blue</option>
+          <option value="#fbdbea">Pink</option>
+          <option value="transparent">No highlight</option>
+        </select>
+      </div>
+      <div class="field">
+        <span id="title-label">Title</span>
+        <div id="title" class="editable" contenteditable="true" role="textbox" aria-labelledby="title-label" aria-describedby="format-help" aria-required="true" autofocus></div>
+      </div>
+      <div class="field">
+        <span id="notes-label">Notes</span>
+        <div id="notes" class="editable" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="notes-label" aria-describedby="format-help"></div>
+      </div>
+      <p id="editor-status" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="cancel">Cancel</button>
+        <button type="submit" class="primary">Save goal</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
