@@ -2,7 +2,26 @@
 
 A local goal planner for building a tree of goals, tracking completion, and keeping a history of milestones.
 
-## Start on Windows
+## Install on Windows
+
+Open `To-My-Future-Self-Setup.exe` on a 64-bit Windows PC. After installation, open **To My Future Self** from the Start menu. The installed app works offline and uses its own local data.
+
+To bring over browser goals, open the browser app at its usual address, choose **Export JSON**, then use **Import JSON** in the desktop app. The browser and desktop copies are independent after import. On the desktop, **Export JSON** writes a backup to Downloads.
+
+## Develop and test
+
+From the project folder on 64-bit Windows, with Node.js 24 and npm installed:
+
+```powershell
+npm ci
+npm test
+npm start
+npm run make
+```
+
+`npm start` opens a separate desktop preview for testing. Each launch uses a fresh test profile so it can safely be used with sample goals. `npm run make` builds the installer under `out/make/`. Use the packaged app for checks that require closing and reopening the same profile.
+
+## Run the browser version
 
 1. Open PowerShell in the folder containing this README. Install Python 3 if `py -3 --version` is unavailable.
 2. Keep PowerShell open while the server runs.
