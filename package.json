@@ -1,7 +1,7 @@
 {
   "name": "to-my-future-self",
   "productName": "To My Future Self",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "A local goal planner for Windows",
   "author": "To My Future Self contributors",
   "private": true,

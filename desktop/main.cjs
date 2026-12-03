@@ -8,6 +8,7 @@ const origin = 'future-self://app';
 const assets = new Map([
   ['/index.html', 'text/html; charset=utf-8'],
   ['/style.css', 'text/css; charset=utf-8'],
+  ['/logo.png', 'image/png'],
   ['/main.mjs', 'text/javascript; charset=utf-8'],
   ['/format.mjs', 'text/javascript; charset=utf-8'],
   ['/goals.mjs', 'text/javascript; charset=utf-8'],
@@ -17,6 +18,7 @@ const contentPolicy = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
+  "img-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
 ].join('; ');
@@ -43,6 +45,7 @@ function createWindow() {
     minWidth: 520,
     minHeight: 460,
     autoHideMenuBar: true,
+    icon: join(app.getAppPath(), 'app', 'logo.png'),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,

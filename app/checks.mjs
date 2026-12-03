@@ -1,5 +1,5 @@
 import { empty, index, progress, update } from './goals.mjs';
-import { load, readBackup, save } from './storage.mjs';
+import { load, readBackup, readBackupFile, save } from './storage.mjs';
 import { formattedFragment } from './format.mjs';
 
 const results = [];
@@ -77,6 +77,25 @@ check('JSON round trip and invalid backup validation', () => {
     invalid.goals[0].parentId = parentId;
     rejects(() => readBackup(JSON.stringify(invalid)));
   }
+});
+const backupWithExtras = toggle(fixture(), 'a');
+backupWithExtras.extra = 'test-only field';
+backupWithExtras.goals[0].extra = 'test-only goal field';
+backupWithExtras.completionHistory[0].extra = 'test-only history field';
+const cleanBackup = await readBackupFile(new Blob([JSON.stringify(backupWithExtras)]));
+check('Import drops unknown fields while keeping goals and completion records', () => {
+  assert(!Object.hasOwn(cleanBackup, 'extra') && !Object.hasOwn(cleanBackup.goals[0], 'extra')
+    && !Object.hasOwn(cleanBackup.completionHistory[0], 'extra'), 'An extra field survived.');
+  assert(count(cleanBackup, 'root') === 25 && cleanBackup.completionHistory.length === 1, 'Goal data was lost.');
+});
+let oversizedWasRead = false;
+const oversized = {
+  size: 16 * 1024 * 1024 + 1,
+  text() { oversizedWasRead = true; return JSON.stringify(empty()); },
+};
+const oversizedMessage = await readBackupFile(oversized).then(() => '', error => error.message);
+check('Oversized backups are rejected before reading the file', () => {
+  assert(!oversizedWasRead && oversizedMessage.includes('16 MiB'), 'The oversized file was read or accepted.');
 });
 check('Save failure preserves the last successful dataset', () => {
   let raw = null;

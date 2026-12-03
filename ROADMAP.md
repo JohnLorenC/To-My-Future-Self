@@ -10,5 +10,6 @@
 | Windows desktop preview | Complete | Launch the existing interface in an isolated desktop window and verify editing and formatting. |
 | Windows installer | Built and smoke-tested | Build an x64 installer. Verify the packaged executable, restart persistence, and JSON import and export. A full install from the setup executable remains open. |
 | Custom colors and completion dates | Complete | Verify wheel and picker colors, backdate and correct a completion, and confirm existing backups still load. |
+| Portfolio privacy and branding | Local update | Harden backup imports, build the branded installer and checksum, and review sanitized history before publishing. |
 
 The owner approves changes to scope and significant pushes. Each feature should have a small acceptance checklist and a local commit once stable.

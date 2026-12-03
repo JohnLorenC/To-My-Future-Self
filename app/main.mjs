@@ -1,5 +1,5 @@
 import { empty, index, progress, update, validParent } from './goals.mjs';
-import { download, load, readBackup, save } from './storage.mjs';
+import { download, load, readBackupFile, save } from './storage.mjs';
 import { bindFormatting, readFormatting, showFormatting } from './format.mjs';
 
 const $ = id => document.getElementById(id);
@@ -326,7 +326,7 @@ $('backup-file').onchange = async () => {
   $('backup-file').value = '';
   if (!file) return;
   try {
-    const next = readBackup(await file.text());
+    const next = await readBackupFile(file);
     if (!confirm(`Replace your current data with ${next.goals.length} goals and ${next.completionHistory.length} history entries from this file?`)) return;
     persist(next);
     loadFailed = false;

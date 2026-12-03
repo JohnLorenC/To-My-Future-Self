@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+- Limited backup imports to 16 MiB and removed unknown fields from imported data.
+- Expanded ignore rules for local profiles, databases, and credentials, and documented safe backup and installer sharing.
+- Added the sprout logo to the app.
+
 ## 1.2.0
 
 - Added a color wheel, native color picker, and hex entry for custom text and highlight colors in goal titles and notes.
