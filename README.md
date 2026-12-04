@@ -23,6 +23,7 @@ npm run make
 
 `npm start` opens a separate desktop preview for testing. Each launch uses a fresh test profile so it can safely be used with sample goals. `npm run make` builds the installer and its `SHA256SUMS.txt` under `out/<version>/make/`. Use the packaged app for checks that require closing and reopening the same profile.
 
+(AI Disclosure: This project was built with assistance from Codex)
 ## Run the browser version
 
 1. Open PowerShell in the folder containing this README. Install Python 3 if `py -3 --version` is unavailable.
